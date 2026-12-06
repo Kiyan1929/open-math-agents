@@ -1,0 +1,172 @@
+# A prime inversion in OEIS A380494
+! 64,153 occurs before 64,151
+% Computer-assisted proof     /     6 December 2026
+The sequence begins with 1. After a term v, take the least unused positive multiple of 1 + S(v), where S denotes the decimal digit sum. Left to Solve problem oeis-a380494.R1.H2 asks whether the prime terms are strictly increasing. The pair above gives a negative answer.
+## The key integer
+Trial division through 253 verifies both primes. Set K = 7128, T = 10^{7128} and D = 32077. The integer T − 1 consists of 7,128 nines. Direct modular exponentiation gives
+> S(T − 1) = 64152,       D ∣ (T − 1).
+Only a prime p itself can select p, since every selecting divisor is at least 2. Its first call selects p. Hence it suffices to prove that T − 1 occurs before any term of digit sum 64150, and that this latter sum eventually occurs. If a term of sum 64152 occurs even earlier, it only brings 64153 forward.
+## Why the comparison is possible
+Every selector f has a frontier F_{f}, the largest value it has personally selected. All its smaller multiples have already appeared. The used set is therefore a union of initial segments of arithmetic progressions. That description permits digit counting without generating the terms.
+There is also a timing constraint. When a selector g takes a shared multiple w, every other selector f dividing w must still be below w. Bounds valid over the earlier history therefore rule out whole ranges of shared multiples. This limits the advantage any selector gets from skipping used values.
+## The closest comparison
+Before T − 1 occurs, the numerical verifier gives the following upper bound and the exact least multiple of 32059 with digit sum 64150.
+> F_{32059} ≤ 0.998841612884 T
+> y_{32059} = T − 1 − 10^{7125} − 10^{2830} > 0.998999999999 T
+Every other relevant selector has a larger certified separation. The argument proves the order of these two primes. Their exact indices and the earliest inversion are separate questions.
+% The proof uses finite integer computation. Two implementations are included. The new counterexample has not been formalized in Lean or externally reviewed.
+# 1   Prefixes and the central divisors
+Throughout the proof, a prefix includes its last term. Write M for its largest term, C_{f} for the number of selections made by f, and F_{f} = 0 when f has made none. Counts of digit sum f − 1 in the prefix equal C_{f}, apart from a possible extra last term. In particular
+> f C_{f} ≤ F_{f} ≤ M,        t = D C_{D} / T.
+Consider prefixes missing T − 1 with 10^{−6} T ≤ M ≤ 1.05 T. Since D divides T − 1, we have t < 1. Each selector lies between 2 and 64162. Put
+> I = {29677, …, 34477} = {D − 2400, …, D + 2400}.
+## Few selections come from outside I
+At most 10^{−19} M selections have a divisor outside I. Pad all possible predecessors to the number n of digits of M, where 7122 ≤ n ≤ 7129 and 10^{n} ≤ 10 M. A sum outside [29676, 34476], or its reflected sum obtained by replacing each digit a by 9 − a, is at least r = min(34476, 9n − 29676). For b = 26/25 the exponential moment bound is
+> 20 b^{−r} ((1 + b + … + b^{9}) / 10)^{n} < 10^{−19}.
+The verifier checks all eight rational inequalities. The two tails account for the factor 2. Distinct selections have distinct predecessors.
+## Multiples whose owner is forced
+Let W be the product of the primes through 65000. There are fewer than 6500 such primes, and ∏_{p∣W}(1 − 1/p) > 1/20. Inclusion and exclusion shows that in an interval of length h, more than h/20 − 2^{6500} integers k are coprime to W. Any selector of d k for such a k must divide d.
+If a term y ≥ 10^{−9} M was selected by d, consider d k in (y − 10^{−9} M, y]. All are present. There are more coprime quotients k than the total number of outside selections, since 10^{−9}/(20 · 65000) > 10^{−19} + 2^{6500}/M. At least one such term has a selector f in I. Thus
+> f ∣ y,       F_{f} ≥ y − 10^{−9} M.                                      (1)
+For f in I no other member of I divides f. Applying the same count up to F_{f} gives
+> C_{f} ≥ F_{f}/(20 f) − 2^{6500} − 10^{−19} M.                      (2)
+These arguments control even a rare selection made by an outside divisor.
+# 2   Replacing the union by integrals
+Let x range over [0, M/T] with ordinary length measure. Independently take Z uniform modulo a common multiple of 9, 10^{15} and all f in I, conditioned on Z ≡ r modulo 9. The choice of common multiple makes no difference. Define the event
+> P_{r} = {some f in I satisfies x ≤ F_{f}/T and f ∣ Z}.
+The measure integrates in x and averages in Z. Under this conditioning f ∣ Z is impossible unless g_{f} = gcd(f, 9) divides r, and otherwise has probability g_{f}/f. Use A, B, C for the measures of P_{r} when gcd(r, 9) is 1, 3, 9 respectively. They satisfy A ≤ B ≤ C. In particular, (1) at y = M gives C ≥ (1 − 10^{−9}) M/(34477 T).
+## Keeping the digits affected by the endpoints
+Use 7129 decimal positions, including leading zeros. Split them into the first 20, the middle 7094 and the last 15. Define
+> L(x) = 85.5 − S(⌊10^{19} x⌋),      R(Z) = 67.5 − S(Z mod 10^{15}),
+> u = L(x) + R(Z) = 153 − S(leading digits) − S(trailing digits).
+Then −162 ≤ u ≤ 153. The middle block has mean digit sum 31923. Let p_{0} be the probability of this sum for 7094 independent uniform digits. Let w(j) be the probability at 31923 + j divided by p_{0}. The coefficients of (1 + z + … + z^{9})^{7094} give w. It is even and nonincreasing for j ≥ 0 by symmetry and convolution of symmetric unimodal sequences.
+## The two counting estimates
+Write P for the set of terms of the prefix. If f is in I, j = f − D, and r is the residue of f − 1 modulo 9, then
+> | C_{f} − T p_{0} ∫_{P_{r}} w(j + u) | ≤ 10^{−14} M.                           (3)
+The offset is exact because f − 1 − 31923 = 153 + j. The residue of an integer modulo 9 is its digit sum modulo 9, so there is no extra factor of 1/9 in (3).
+For counts with residue r alone, the corresponding estimate is
+> | #{v in P with v ≡ r mod 9} − (T/9) measure(P_{r}) | ≤ 10^{−17} M.      (4)
+The same residue estimate holds for the union of any selected groups of progressions or their intersections, counting the actual sets of multiples. The next two sections prove both estimates.
+# 3   Mixing of the middle digits
+Let m ≤ 10^{114} be coprime to 10, and let g = gcd(m, 9). For an integer Y uniformly chosen from all 7094-digit strings, the probability of S(Y) = s and Y ≡ a modulo m differs from
+> (g/m) · 1_{a ≡ s mod g} · Pr(S(Y) = s)
+by at most 2^{−58}/m. The factor 1/m lets us sum the errors over many moduli.
+## Contraction for a digit pair
+Put H(v) = |∑_{a=0,…,9} exp(2π i a v)|/10. If the distance from h to the nearest integer is at least 1/11, then H(v) H(v + h) ≤ 1/2. If either argument has distance at least 1/10, the sine quotient gives the bound 1/(10 sin(π/10)) < 1/2 for that factor alone.
+Otherwise use representatives of both arguments in (−1/10, 1/10). On this interval H is even and log-concave. The second derivative of log H away from zero is π^{2}(csc^{2}(πv) − 100 csc^{2}(10πv)) ≤ 0 by |sin(10a)| ≤ 10|sin a|, and continuity covers zero. Apply log-concavity to the first representative and the negative of the second. Their midpoint has absolute value at least 1/22. The product is at most H(1/22)^{2} ≤ 1/(100 sin^{2}(π/22)) < 1/2. The last inequality follows already from sin x ≥ x − x^{3}/6 and 3.14 < π < 22/7.
+## Fourier inversion
+At residue frequency b and sum frequency v the absolute normalized product has factors H(v + b 10^{i}/m). Unless m divides 9b, one in any 115 consecutive values of 9b 10^{i}/m has distance at least 1/11 from an integer. Otherwise the distances, starting at ≥ 1/m, would multiply by ten at each step. A wrap to the next integer would require the preceding distance to exceed 1/11. This contradicts m ≤ 10^{114}.
+Reserve two blocks of 115 digits. For each such block the sum of squared absolute normalized products over b is at most 1 + m/10^{115}. Indeed orthogonality keeps only pairs of equal residues, at most 10^{115} ⌈10^{115}/m⌉ ordered pairs. A positional shift permutes the frequencies. Cauchy-Schwarz controls the two reserved blocks together.
+The remaining digits give 59 disjoint blocks of length 116 and a factor at most 2^{−59} at every nonexceptional frequency. Divide by m and integrate over v to obtain the claimed error. The g exceptional frequencies contribute exactly the compatible main term, since Y and S(Y) agree modulo g.
+# 4   Why the estimates apply to a union
+On a complete leading block the eligible progressions are fixed. Fix the final 15 digits as well. These settle all factors 2 and 5. The remaining membership test is a Boolean function of the prime valuations, each truncated at its greatest exponent in the moduli. The residue r fixes the valuation at 3 if r ≠ 0. For r = 0 the excess above 2 is the remaining variable at 3.
+## Truncation by distinct prime factors
+For primes p ≥ 7 through 35000, let E_{p} set the valuation to zero in a function and let Δ_{p} = 1 − E_{p}. Expand the product of E_{p} + Δ_{p} in increasing prime order, stopping each branch at its 25th difference. The absolute remainder at an integer z is at most
+> 2^{25} ∑_{|J|=25} 1_{all p in J divide z}.
+Indeed each branch stops just once, a difference vanishes at valuation zero, and expanding 25 differences has at most 2^{25} terms. For a retained term, expand the difference at valuation v as a sum of successive differences at 1 through v. Each summand at level i carries the indicator of p^{i} dividing z. This writes the term as a sum of tests of divisibility by products of prime powers, with coefficients of magnitude ≤ 2^{|J|}. For the variable at 3 use the same telescoping separately. Testing excess ≥ a under residue zero means divisibility by 3^{2+a}.
+The sum of absolute coefficients weighted by conditional divisibility probabilities is at most
+> (1 + 2 ∑_{a≥1} 3^{−a}) ∏_{7≤p≤35000} (1 + 2/(p − 1)) < 54,
+where products and sums over p use primes. The verifier checks ∑ 1/(p − 1) < 1.64. Every modulus here, including a remainder test, is ≤ 35000^{25} < 10^{114}. In the middle digits divisibility becomes a single congruence because the positional multiplier is invertible. Compatibility at 3 follows from the total digit sum. Section 3 now gives error ≤ 54 · 2^{−58} on retained terms. For each remainder test the product of distinct primes divides z. The sum of the reciprocal products is at most 1.64^{25}/25! by expanding a power. The errors in the real and conditional models together cost at most
+> (3.28^{25}/25!) (2 p_{0} + 2^{−58}) < 2.1 · 10^{−15}.
+## Endpoints and ordinary residue counts
+Drop the one partial leading block for each f on both sides of (3). Each block has length 10^{−19} T. Per side its cost for f is ≤ 0.015 · 10^{−19} T/f by Section 3 after averaging the suffix. Summing uses ∑_{f in I} 1/f < 0.163 and M ≥ 10^{−6} T. Complete blocks have total length at most M. The initial 1, last term and outside selections fit within (3).
+For (4) split at the actual frontiers and stop at 33 differences. Ordinary counts for each congruence on an interval have error ≤ 1 by the Chinese remainder theorem. Fewer than 10^{180} weighted tests suffice over all intervals, using at most 35000 choices per active prime power and the factors 2, 3, 5 separately. Both remainders cost at most 2 · 3.28^{33}/33! < 2 · 10^{−19} per unit length. This proves (4).
+# 5   From digit counts to selection rates
+The coefficient check gives 52.8 < D p_{0} < 52.9 and w(162) > 0.79. By (3) and the lower bound for C in Section 2,
+> 41 C < t < 53 C,       C_{f} ≤ 1.27 t T / D.
+For the second inequality use w ≤ 1 and the fact that every conditional measure is ≤ C. Equations (1) and (2) at the maximum now imply M ≤ 40 t T. In particular t is positive. If h_{f} and l_{f} bound the following ratio above and below,
+> (f/D) (∫_{P_{r}} w(f − D + u)) / (∫_{P_{0}} w(u)),       r ≡ f − 1 mod 9,
+adding 10^{−7} to h_{f} and subtracting it from l_{f} covers the use of actual f C_{f}/(t T). Indeed the error is ≤ 34477 · 40 · (1 + 1/0.79) · 10^{−14}. The allowance also covers f times the number of outside selections divided by t T. For D the rate is exactly one, and the upper bound adds 10^{−9} for the latter expense.
+## How the residue classes constrain each other
+In the conditional space r = 0, let the three pure unions according to g_{f} = 1, 3, 9 have measures A, E, Z_{9}. Their pair intersections in the order (1,3), (1,9), (3,9) have measures X, Y, Z′. Thus B = A + E − X. The other compatible residues have the same pure and intersection measures, since the extra powers of 3 are irrelevant to the first two pure groups.
+In units of T/9 the number of calls by group 3 is 2A, up to errors, from predecessor residues 2 and 5. The corresponding count for group 9 is A, from residue 8. Hence
+> 3E ≥ 2A,      Z_{9} ≥ A,      3E ≤ 2A + 3X + Z′.
+For the last inequality every term covered by group 3 but owned elsewhere belongs to an intersection or is an outside selection. Each inequality here may have an additive error of 10^{−11} C, by (4), C ≥ M/(2120 T), and Section 1. It follows that
+> A/C ≤ 3(1 + (X + Y + Z′)/C)/8,
+> B/C ≤ min( (5A + Z′)/(3C),  (5 + (5Y + 6Z′)/C)/8 ).
+The verifier adds 10^{−7} to the right sides, including the first bound before using it in the second. These follow by bounding C below by A + E + Z_{9} − X − Y − Z′ and by B + Z_{9} − Y − Z′. Given F_{f} ≤ U_{f} t T, each intersection divided by C is at most the sum over its pairs f,h of
+> 53 min(U_{f}, U_{h}) gcd(f,h) max(g_{f},g_{h}) / (f h).
+# 6   Bounds for the boundary digits
+We need bounds m and v for ∫_{P_{r}} u / C and ∫_{P_{r}} u^{2} / C valid for every residue. Both integrals are nonnegative. For the first, the leading and trailing contributions have separate proofs.
+## Leading digits
+Put J(y) = ∫_{0}^{y} L(x) dx. For y ≤ 1 this is nonnegative, since the average of each digit on an initial interval is at most 4.5. For 1 ≤ y ≤ 1.05 write J(y) = J(y − 1) − (y − 1). On the short interval the first of the 19 fractional digits is zero, so this is still nonnegative. At fixed Z the union is an initial interval. Choose one eligible f attaining its maximum length. For any λ ≥ 0 this bounds the leading contribution divided by C by
+> λ + (1/C) ∑_{f in I} (g_{f}/f) sup_{0≤y≤F_{f}/T} ( J(y) − λ y ).
+In fact the chosen length contributes at most its penalty λ times length plus that supremum. The integral of the lengths is ≤ C. The computation uses λ = 0 and, near the end, also λ = 1.5.
+## Trailing digits
+Condition on x and all prime coordinates other than 2 and 5. The eligible suffixes form a union V of divisibility tests on a uniform 15-digit integer z. For a single test d ∣ z with d dividing 10^{15}, write d_{i} = gcd(d, 10^{i}). Twice the mean of R conditional on that test is
+> z(d) = ∑_{i=1,…,15} (d_{i} − d_{i−1}) / 10^{i−1}.
+Indeed S(z) = z − 9 ∑_{i=1,…,15} ⌊z/10^{i}⌋. For z restricted to multiples of d its mean is (10^{15} − d)/2, and its mean remainder modulo 10^{i} is (10^{i} − d_{i})/2. Substitution gives the formula.
+Multiplying by 1/d and using inclusion and exclusion gives, for the union,
+> 2 E[R 1_{V}] = ∑_{i=1,…,15} (Pr(10^{i}z in V) − Pr(10^{i−1}z in V)) / 10^{i−1}.
+Each difference is nonnegative. Entry into the union requires entry into some individual test, so the expression is bounded above by the sum for the tests. With d the 2,5-part of f, write z_{f} = z(d). The trailing contribution divided by C is at most
+> (53/2) ∑_{f in I} U_{f} (g_{f}/f) z_{f}.
+This step controls the bias from forced final digits even in intersections of many progressions.
+# 7   Computing the moment bounds
+Let a_{f} be the larger of the exponents of 2 and 5 in f. It is at most 15. Conditional on f ∣ Z in a compatible residue, the first 15 − a_{f} suffix digits are free, so four times the conditional second moment of R is at most
+> v_{f} = 33(15 − a_{f}) + 81 a_{f}^{2}.
+The centered free digits have variance 8.25 each, independently of the remaining digits. For the nonnegative square u^{2} we can sum over all eligible progressions. On a time bin a ≤ t ≤ b, take y_{f} ≥ min(1.05, b U_{f}) with y_{f} ≤ 1.05. Write V(y) for the integral of 4L(x)^{2} from 0 to y. An upper bound for the normalized second moment is
+> (53/(4a)) ∑_{f in I} (g_{f}/f) ( V(y_{f}) + 4 z_{f} J(y_{f}) + v_{f} y_{f} ).
+This integrates the full conditional square after extending its interval, using independence of the suffix and x. In Section 6 use the same endpoints in the suprema and replace 1/C by 53/a. Take the maximum of the resulting bounds over bins.
+## Evaluating the leading integrals
+Measure x in units of 10^{−19}. Round each endpoint upward on a grid with three significant digits, retaining all small integers. The last interval extends the grid to 1.05. Every grid cell is [k 10^{h}, (k + 1) 10^{h}] in these units. For h = 0 use 0 ≤ k < 1000. For h = 1,…,16 use 100 ≤ k < 1000, extending to k < 1050 for h = 16. The h free digits give the mean c and second moment of 2L on the cell as
+> c = 171 − 9h − 2S(k),       E[(2L)^{2}] = c^{2} + 33h.
+For the running supremum of 2J(y) − 2λy, take the larger endpoint value on each cell and add three cell widths when h > 0. Indeed each centered free digit contributes at most 2.5 times its period to an incomplete integral of twice its deficit. Full periods cancel and the sum of the periods is at most 10/9 of a cell width. This proves the grid bound for all real endpoints.
+## A smaller tail at the final stages
+When t ≥ 0.9, C ≥ 0.9/53. Dominate the domain by 0 ≤ x < 2 with completely free suffix. Its leading digit is 0 or 1 and the other 34 boundary digits are independent. Expanding (1 + z + … + z^{9})^{34} gives
+> (1/C) ∫_{P_{r}, |u|>72} u^{2} < 7.
+The verifier sums the two shifted tails exactly. This permits a smaller error on the central range.
+# 8   From moments to certified ratios
+The remaining estimates use integer arithmetic. The primary verifier computes the integer coefficients A_{k} of (1 + z + … + z^{9})^{n}, with n = 7094, from A_{0} = 1 and zero coefficients at negative indices. Logarithmic differentiation gives
+> k A_{k} = (n + k − 1) A_{k−1} + (k − 10 − 10n) A_{k−10} + (9n − k + 11) A_{k−11}.
+Thus p_{0} = A_{31923}/10^{n} and w(j) = A_{31923+|j|}/A_{31923}. Set R_{0} = 10^{18} and W_{j} = ⌊R_{0} w(j)⌋. For each nonnegative j ≤ 2400 use
+> a_{j} = ⌊(W_{j+1} − W_{j−1})/2⌋ / R_{0}.
+Use odd symmetry for negative j. By testing every integer u with 0 < |u| ≤ 162, find b_{j} bounding the absolute remainder in
+> |w(j + u) − w(j) w(u) − a_{j} u| ≤ b_{j} u^{2}.
+The integer calculation allows four units in the last place for rounding the two terms and their product. At u = 0 the identity is exact. Compute b′_{j} on |u| ≤ 72 in the same way. Also take κ bounding (1 − w(u))/u^{2} on the nonzero full range.
+## The rate formulas
+Write d = max(0.79, 1 − κ v). Then ∫_{P_{0}} w(u) ≥ d C. Put e_{j} = b_{j} v, using instead b′_{j} v + 7 b_{j} when t ≥ 0.9. Define a^{+} = max(a, 0) and a^{−} = max(−a, 0). For f ≡ 1 modulo 9 the numerator and denominator in Section 5 use exactly the same conditional union. Before multiplication by f/D their ratio lies between
+> w(j) − (a_{j}^{−} m + e_{j})/d     and     w(j) + (a_{j}^{+} m + e_{j})/d.
+For the other classes, take γ an upper bound for A/C or B/C, as appropriate. An upper bound for the ratio is
+> (γ w(j) + a_{j}^{+} m + e_{j})/d.
+There is also the bound γ w(max(0, |j| − 162))/d for every class, with γ = 1 for the first class. Take the lesser upper bound. Multiplication by f/D and the allowances of Section 5 give H_{f} above and l_{f} below. The lower bound can be zero for the other classes. All these inequalities follow by integrating the tested remainder bound. For example the shared main term in the first class is w(j) times the entire denominator, so it cancels exactly in the ratio.
+# 9   Bounding the whole history
+The crucial inequality uses the selection times of shared multiples. Suppose F_{f} ≤ U_{f} t T holds throughout a specified range a ≤ t < 1. For f ≠ h let E_{fh} T bound every multiple of f actually selected by h in the history considered. Initially E_{fh} = 2 suffices. Then the following replacement preserves the bounds throughout that range.
+> U_{f} ← min( U_{f}, H_{f} + ∑_{h≠f} (gcd(f,h)/h) min(U_{f}, U_{h}, E_{fh}/a) ).
+Indeed every multiple through F_{f} was selected by f, by an outside selector, or by another h in I. The first two contributions are covered by H_{f}. The last is at most min(F_{f}, F_{h}, E_{fh} T)/lcm(f,h) for each h. Multiply by f/(t T). When no additional restriction is known omit E_{fh}/a. Every replacement is an upper bound, so no convergence assumption is needed.
+## Removing late shared multiples
+When h selects w divisible by f, immediately after that selection F_{h} = w and F_{f} < w. Otherwise w would already have been used. If U_{h} < l_{f} holds for t ≥ a, this selection cannot occur in that range, since
+> w ≤ U_{h} t T < l_{f} t T ≤ f C_{f} ≤ F_{f}.
+We may therefore reduce E_{fh} to any earlier absolute bound for F_{h}/T on t < a. The verifier does this for f ≡ 1 modulo 9. It never assumes that selectors retain a fixed relative speed. Every earlier prefix of a prefix missing T − 1 also misses it, and t never decreases.
+## Initialization and iteration
+Use m = 162, v = 162^{2}, γ = 1. By (2) and M ≤ 40 t T we may start with U_{f} = min(40, 21 H_{f}). The tiny additive errors in (2) fit in the spare allowance. Fourteen unrestricted updates give max U_{f} < 3. Thus for t < 10^{−6} we may use the absolute bound 3 · 10^{−6}, also valid if M < 10^{−6} T.
+For t ≥ 10^{−6}, perform four passes recomputing intersections, moments and rates followed by six unrestricted updates apiece. Then use the increasing thresholds on the next page. At each threshold recompute the rates and make four updates using the previous restrictions. Record new restrictions only after these updates. If the next threshold is b, enlarge the earlier absolute bound for each h to its maximum with b U_{h}. This covers the full history below b by induction.
+# 10   Finite comparison and conclusion
+The primary computation uses a scale Q = 10^{12} for all rate and frontier bounds. The table gives rounded upper bounds just after the four updates at each threshold. The verifier retains the unrounded integers. Moment bins start at the threshold, multiplying the lower endpoint by 1.5 in the initial passes, 1.2 below threshold 0.1 and 1.06 otherwise, rounding up to a multiple of 10^{−8} and stopping at 1.
+| Minimum t / Maximum U / U for 32059
+| 0.000001 / 1.317951 / 1.035173
+| 0.0001 / 1.045669 / 1.014378
+| 0.001 / 1.015627 / 1.007888
+| 0.01 / 1.005812 / 1.004984
+| 0.1 / 1.001727 / 1.001572
+| 0.5 / 1.000720 / 0.999812
+| 0.9 / 1.000261 / 0.998968
+| 0.98 / 1.000206 / 0.998870
+| 0.999 / 1.000191 / 0.998842
+Over all these prefixes every F_{f}/T is at most 1.000190744772. By (1) this implies M < 1.001 T. There must be a term ≥ 1.05 T because all terms are distinct. If T − 1 had not appeared before the first such term, its predecessor prefix would contradict this bound. Indeed the crossing selector d ≤ 64162 forces the positive multiple one step below the crossing value to have appeared already.
+## Excluding the smaller prime
+Below 1.05 T a term of sum 64150 must be y = T − 1 − 10^{i} − 10^{j}, with 0 ≤ i,j < K. The two deficits may coincide. Numbers from T to 1.05 T have a leading 1 followed by a zero and cannot reach the sum. Each y is ≥ 0.8 T − 1. If it occurred before T − 1, (1) would give f in I dividing y with F_{f} ≥ y − 10^{−9} M.
+Only 41 selectors have absolute bound at least 0.79. For each, store the largest exponent for every residue 10^{j} modulo f. Scan i downward, looking up T − 1 − 10^{i} modulo f. The first match maximizes the deficit, since 10^{i} > 2 · 10^{i−1}. Exactly 17 selectors have a match. The smallest gap between ⌊Q y/T⌋ and the bound in units of Q is 158387115, at 32059. It exceeds the loss allowed in (1). This is a contradiction.
+# 11   Existence and reproducibility
+## Why the smaller prime also occurs
+For completeness, force a term of sum s = 64150 before the first crossing of 10^{7140}. Put c = 9 · 7140 + 1, m = 9 · 10^{7127}. For any b ≤ c coprime to 3 there is a positive b-multiple of sum s strictly below b m.
+Choose i in {1, …, 9} minimizing S(b i − 1). Choose j in the same set with b(j − i) ≡ s modulo 9. Then Δ = S(b j − 1) − S(b i − 1) is nonnegative, at most 54 and congruent to s modulo 9. Thus k = (s − Δ)/9 is an integer between 7 and 7127. The required multiple is
+> b(j 10^{k} − i) = (b j − 1) 10^{k} + (10^{k} − b i).
+The low block is the k-digit nines’ complement of b i − 1. At the crossing the selector d is at most c. If 3 does not divide d, its constructed multiple has already appeared. Otherwise all of d, 2d, …, c m d occurred earlier since c^{2} m < 10^{7140}. They have distinct successors with selectors b ≤ c coprime to 3. If sum s were absent before the crossing, every such successor would be below b m ≤ c m, since selecting at or above b m requires the constructed multiple earlier. There are too few positive integers below c m. This proves existence.
+! Therefore 64,153 precedes 64,151.
+## How to reproduce the finite proof
+The accompanying package contains source code and complete run logs. Run a380494-64151.py with the compiled a380494-64151.cpp library. The Python program verifies the auxiliary integer inequalities and the C++ library accelerates the pair sums. See RUN.txt for commands. All numerical decisions use integers and all upper bounds round outward. Printed decimals are descriptive.
+The separate a380494-64151-audit.cpp uses a sliding sum over the digits, rounding down after each convolution at scale 10^{24}. The resulting absolute error per bin is at most 7094 units by induction. It uses a four-significant-digit leading grid, λ = 2, a different time partition, in-place frontier updates and a scale of 10^{10}. Its smallest certified gap is 1807178 units, again for 32059. The two implementations share the mathematical argument.
+## Problem and scope
+@ OEIS A380494 / https://oeis.org/A380494
+@ Left to Solve, prime-order component H2 / https://lefttosolve.com/p/oeis-a380494.R1.H2
+@ Formal statement of H2 at the checked repository revision / https://github.com/lefttosolve2/open-math-agents/blob/d8a6a6080307614795f8c06c56b59c9fd26d5ac2/reductions/oeis-a380494.R1.lean

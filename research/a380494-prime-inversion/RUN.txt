@@ -1,0 +1,65 @@
+A prime inversion in OEIS A380494
+================================
+
+Read A380494-prime-inversion.pdf for the mathematical proof. The two
+programs check the finite inequalities in it. They do not use saved sequence
+states, random sampling, external data, or downloaded libraries. Both use
+integer arithmetic for every decision. Keep assertions enabled.
+
+Primary computation
+-------------------
+
+Use Python 3.10 or newer and a C++17 compiler. No Python packages are
+required for the proof. Run in the directory containing all source files.
+
+Linux
+
+    g++ -std=c++17 -O3 -shared -fPIC a380494-64151.cpp -o race.so
+    python3 a380494-64151.py ./race.so
+
+Windows in an x64 Visual Studio Developer Command Prompt
+
+    cl /nologo /O2 /EHsc /std:c++17 /LD a380494-64151.cpp /Fe:race.dll
+    python a380494-64151.py .\race.dll
+
+macOS with the command line developer tools
+
+    clang++ -std=c++17 -O3 -dynamiclib a380494-64151.cpp -o race.dylib
+    python3 a380494-64151.py ./race.dylib
+
+The primary run checks the small prime list, exponential bounds, Fourier
+parameters and the 34-digit tail, then computes the coefficient ratios by
+integer recurrence. In the log, the first column of the main iteration is
+the lower time threshold multiplied by 100000000. The final bounds and
+margins are scaled by 1000000000000. The least margin is 158387115,
+for 32059. The program must exit successfully and print its verification
+message. Do not use python -O, PYTHONOPTIMIZE or -DNDEBUG.
+
+Separate numerical check
+------------------------
+
+Use g++ or clang++ with signed 128-bit integer support on a 64-bit target.
+Windows users can use Ubuntu in WSL. Run in the same source directory.
+
+    g++ -O3 -std=c++17 a380494-64151-audit.cpp -o audit
+    ./audit
+
+The standalone executable rebuilds the probability bounds using a sliding
+window over digit convolutions. It uses a different grid, time partition,
+rate precision, update order and modular search. The scale here is
+10000000000. The least margin is 1807178, again for 32059. The safeguards
+on ordinary residue counts, Fourier errors and the wheel are justified in
+the paper and checked in the primary Python program. Both implementations
+use the same underlying proof. Neither is a formal Lean verification.
+
+Files
+-----
+
+primary.log and audit.log record the two checks. SHA256SUMS lists the
+SHA-256 digest of every other file. On Linux, run sha256sum -c SHA256SUMS.
+The plain text source of the proof uses ^{...} and _{...} for exponents
+and subscripts. The optional a380494-64151-paper.py typesets it on Windows
+with ReportLab and Cambria. The already rendered PDF is included.
+
+No claim is made that this is the first inversion. The 64151 and 64153
+indices are not needed for the comparison.
